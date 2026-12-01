@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react'
+import { monthlyColumns, type MonthlyColumn } from '../export/monthlyColumns'
 import { yearlyTotals } from '../model/cashflow'
 import type { MonthRow, PlanState } from '../model/types'
 import { downloadFile } from '../storage/local'
@@ -10,58 +11,17 @@ interface Props {
 }
 
 function toCsv(rows: MonthRow[], state: PlanState): string {
-  const header = [
-    'Monat',
-    'Bezeichnung',
-    'Anfangsbestand',
-    'Gründergeld',
-    'Umsatz',
-    'Förderung',
-    'Summe Eingänge',
-    ...state.employees.map((e) => `Personal: ${e.name}`),
-    'Personal gesamt',
-    'Förderfähiges Personal',
-    'Förderung auf Personal',
-    'Gemeinkostenzuschuss',
-    'Förderung auf Gemeinkosten',
-    'Förderung gedeckt',
-    'Förderung übrig',
-    'Gründer finanzieren',
-    ...state.costs.map((c) => `Kosten: ${c.name}`),
-    'Sonstige Kosten gesamt',
-    'Summe Ausgänge',
-    'Netto-Cashflow',
-    'Schlussbestand',
-  ]
-  const r2 = (n: number) => n.toFixed(2)
-  const lines = rows.map((r) => [
-    r.month,
-    monthLabel(r.month, state.settings.foundingMonth),
-    r2(r.openingBalance),
-    r2(r.founderIn),
-    r2(r.revenueIn),
-    r2(r.grantIn),
-    r2(r.totalIn),
-    ...state.employees.map((e) => r2(r.personnelByEmployee[e.id] ?? 0)),
-    r2(r.personnel),
-    r2(r.fundablePersonnel),
-    r2(r.grantOnPersonnel),
-    r2(r.additionalAllowance),
-    r2(r.grantOnAdditional),
-    r2(r.grantCovered),
-    r2(r.grantRemaining),
-    r2(r.founderBorne),
-    ...state.costs.map((c) => r2(r.costs[c.id] ?? 0)),
-    r2(r.otherCosts),
-    r2(r.totalOut),
-    r2(r.net),
-    r2(r.closingBalance),
-  ])
+  const columns = monthlyColumns(state)
+  const cell = (c: MonthlyColumn, r: MonthRow) => {
+    const v = c.value(r)
+    return c.kind === 'money' ? (v as number).toFixed(2) : v
+  }
   const esc = (v: string | number) => {
     const s = String(v)
     return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
   }
-  return [header, ...lines].map((l) => l.map(esc).join(',')).join('\n')
+  const lines = rows.map((r) => columns.map((c) => cell(c, r)))
+  return [columns.map((c) => c.header), ...lines].map((l) => l.map(esc).join(',')).join('\n')
 }
 
 export function MonthlyTable({ rows, state }: Props) {

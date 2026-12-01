@@ -81,7 +81,7 @@ export function normalizeState(raw: unknown): PlanState {
   }
 }
 
-export function downloadFile(filename: string, content: string, mime: string): void {
+export function downloadFile(filename: string, content: BlobPart, mime: string): void {
   const blob = new Blob([content], { type: mime })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
@@ -93,6 +93,11 @@ export function downloadFile(filename: string, content: string, mime: string): v
 
 export function exportJson(state: PlanState, name = 'cashflow-scenario'): void {
   downloadFile(`${name}.json`, JSON.stringify(state, null, 2), 'application/json')
+}
+
+export async function exportXlsx(state: PlanState, name = 'cashflow-scenario', scenarioName = name): Promise<void> {
+  const { buildWorkbook, XLSX_MIME } = await import('../export/workbook')
+  downloadFile(`${name}.xlsx`, await buildWorkbook(state, scenarioName), XLSX_MIME)
 }
 
 export async function importJson(file: File): Promise<PlanState> {

@@ -12,6 +12,7 @@ A simple cash flow planner for an early-stage startup. It runs in the browser, i
 - **Grant funding**: a fixed grant amount, a funding rate (default 80 %) and an additional-cost rate (default 40 %). Each month the grant pays the funding rate on the share of each employee's time that can be funded, then additional costs up to 40 % of that fundable cost, until the grant amount is used up. Someone who costs 100 and is fundable 50 % of the time is covered for 40 while money remains. By default the money arrives in the month it covers the cost. You can instead release it in tranches: you only set the month, and each tranche pays the funded salaries and additional costs that have built up since the previous one.
 - **Founder cash**: money the founders put into the company, per founder and month.
 - **Results**: when cash runs out, how much the founders still have to put in, the grant coverage and the burn rate; a balance chart; a cost breakdown; a month-by-month table with yearly subtotals and CSV export.
+- **Excel export**: *Excel exportieren* (next to *JSON exportieren*) downloads an `.xlsx` with the current scenario: result figures, the monthly cash flow, yearly totals, and all inputs (settings, costs, employees, revenue, grant with calculated tranche amounts and per-employee split, founder cash). It holds values only. See *What the Excel file does not contain* below.
 
 The grant, tranche and founder cash values that come pre-filled are examples; replace them with your own.
 
@@ -21,7 +22,14 @@ The grant, tranche and founder cash values that come pre-filled are examples; re
 - **Admins** get an *Admin* tab. It lists everyone who has signed in (people waiting for approval first). Choosing a team for someone gives them access; *Remove access* takes it away again. Admins can create and rename teams and make other users admins. `moeller.timo@gmail.com` is always an admin (set in `src/firebase.ts` and `firestore.rules`).
 - **Teams share data.** Everyone in a team sees and edits the same named scenarios (e.g. "Base case", "Grant delayed"). Changes save automatically about a second after you stop typing and show up for teammates without reloading. If two people edit the same scenario at the same moment, the last save wins.
 - Scenarios saved per person before teams existed are offered once with a *Move to <team>* button.
-- Use *Export JSON* / *Import JSON* to back up or copy a scenario.
+- Use *Export JSON* / *Import JSON* to back up or copy a scenario. *Excel exportieren* is for reading and sharing only; it cannot be imported again.
+
+### What the Excel file does not contain
+
+- The balance chart and the cost-breakdown chart (the numbers behind them are on the sheets, so you can insert a chart in Excel).
+- Formulas: all results are values. Changing an input in Excel does not recalculate the grant, tranches or runway.
+- Anything that is not part of the active scenario: teams, users, other scenarios, save status and screen settings.
+- A way back into the tool: use JSON export and import for that.
 
 ## One-time setup
 
