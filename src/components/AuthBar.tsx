@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import { signOutUser } from '../firebase'
 import { createInitialState } from '../data/initialState'
 import type { PlanState } from '../model/types'
-import { exportJson, importJson } from '../storage/local'
+import { exportJson, exportXlsx, importJson } from '../storage/local'
 import type { CloudSync } from '../storage/useCloudSync'
 import { deCount } from '../ui/de'
 
@@ -99,6 +99,15 @@ export function AuthBar({ cloud, state, teamName, onImport }: Props) {
       <div className="authbar-right">
         <button type="button" className="btn ghost" onClick={() => exportJson(state, active?.name.replace(/\W+/g, '-').toLowerCase())}>
           JSON exportieren
+        </button>
+        <button
+          type="button"
+          className="btn ghost"
+          onClick={() =>
+            exportXlsx(state, active?.name.replace(/\W+/g, '-').toLowerCase(), active?.name).catch(() => window.alert('Die Excel-Datei konnte nicht erstellt werden.'))
+          }
+        >
+          Excel exportieren
         </button>
         <button type="button" className="btn ghost" onClick={() => fileRef.current?.click()}>
           JSON importieren
