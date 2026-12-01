@@ -20,6 +20,7 @@ function column(ws: ExcelJS.Worksheet, header: string): number {
 function sampleState(): PlanState {
   const state = createInitialState()
   state.settings.foundingMonth = '2027-01'
+  state.costs[0].perEmployee = true
   state.funding = { ratePct: 80, additionalCostPct: 40, amount: 200000, payMonthly: false }
   state.tranches = [
     { id: 't1', month: 6 },
@@ -82,6 +83,10 @@ describe('buildWorkbook', () => {
     const costs = wb.getWorksheet('Kosten')!
     expect(costs.rowCount).toBe(state.costs.length + 1)
     expect(costs.getRow(2).getCell(1).value).toBe(state.costs[0].name)
+    const factor = column(costs, 'Faktor')
+    state.costs.forEach((c, i) => {
+      expect(costs.getRow(i + 2).getCell(factor).value).toBe(c.perEmployee ? 'pro Mitarbeitendem' : 'einzeln')
+    })
 
     const employees = wb.getWorksheet('Mitarbeitende')!
     expect(employees.getRow(2).getCell(6).value).toBeCloseTo(state.employees[0].fundingEligiblePct / 100, 6)

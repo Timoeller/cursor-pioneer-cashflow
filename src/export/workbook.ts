@@ -191,14 +191,14 @@ export async function buildWorkbook(state: PlanState, scenarioName: string, now:
     fmt,
     [
       { header: 'Name', kind: 'text', width: 34 },
-      { header: 'Betrag pro Monat', kind: 'money' },
+      { header: 'Betrag pro Buchung', kind: 'money' },
       { header: 'Wiederkehrend', kind: 'text', width: 16 },
-      { header: 'Faktor', kind: 'integer' },
+      { header: 'Faktor', kind: 'text', width: 20 },
       { header: 'Startmonat', kind: 'integer' },
       { header: 'Endmonat', kind: 'integer' },
       { header: 'Kommentar', kind: 'text', width: 60 },
     ],
-    state.costs.map((c) => [c.name, c.monthlyAmount, c.recurring ? 'monatlich' : 'einmalig', c.multiplier, c.startMonth, cleanEnd(c.endMonth), c.comment]),
+    state.costs.map((c) => [c.name, c.monthlyAmount, c.recurring ? 'monatlich' : 'einmalig', c.perEmployee ? 'pro Mitarbeitendem' : 'einzeln', c.startMonth, cleanEnd(c.endMonth), c.comment]),
   )
 
   writeTable(
